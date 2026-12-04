@@ -2396,7 +2396,7 @@ details.more summary::-webkit-details-marker {
 html[data-welcome="off"] .welcome {
   display: none;
 }
-html[data-welcome="again"] .welcome-invite {
+html[data-welcome="again"] .welcome-invite:not(.welcome-start) {
   display: none;
 }
 /* Invito ad ascoltare: grande, visibile dal primo istante, pulsa piano. */
@@ -2417,6 +2417,12 @@ html[data-welcome="again"] .welcome-invite {
   font-weight: 700;
   cursor: pointer;
   animation: invite-pulse 1.6s ease-in-out infinite;
+}
+/* Video bloccato dal telefono: invito a toccare, più leggero (non fa partire la voce). */
+.welcome-start {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
 }
 .welcome-invite[hidden] {
   display: none;

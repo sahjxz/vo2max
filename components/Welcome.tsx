@@ -50,6 +50,8 @@ export function Welcome() {
   const [invite, setInvite] = useState(true);
   // Dopo il tocco, finché la voce non suona davvero: rotellina brevissima.
   const [buffering, setBuffering] = useState(false);
+  // Il telefono ha bloccato anche il video muto: "Tocca lo schermo per iniziare".
+  const [videoBlocked, setVideoBlocked] = useState(false);
   // Le frasi: `offset` = secondi da adesso all'inizio del saluto (negativo se è già iniziato).
   const [run, setRun] = useState(0);
   const [offset, setOffset] = useState<number | null>(null);
@@ -108,7 +110,7 @@ export function Welcome() {
       if (v) {
         v.muted = true;
         if (!v.poster) v.poster = "/benvenuto.jpg";
-        if (v.paused) void v.play().catch(() => {});
+        if (v.paused) void v.play().catch(() => setVideoBlocked(true));
         else onVideoPlaying();
       }
       return videoOnTap();
@@ -120,7 +122,7 @@ export function Welcome() {
       if (!v.poster) v.poster = "/benvenuto.jpg";
       if (v.paused) {
         v.preload = "auto";
-        void v.play().catch(() => {});
+        void v.play().catch(() => setVideoBlocked(true));
       }
     }
     const a = getVoice(WELCOME_VOICE);
@@ -216,6 +218,7 @@ export function Welcome() {
   function onVideoPlaying() {
     const v = videoEl.current;
     if (!v) return;
+    setVideoBlocked(false);
     if (clock.current === null) {
       startClock(v.currentTime);
       return;
@@ -317,6 +320,11 @@ export function Welcome() {
         <button type="button" className="welcome-invite" hidden={!invite && !buffering} aria-busy={buffering}>
           {buffering && !invite ? <span className="voice-loading" aria-label="Carico la voce" /> : "🔊 Tocca per ascoltare"}
         </button>
+        {videoBlocked && !(invite && first) && (
+          <button type="button" className="welcome-invite welcome-start">
+            Tocca lo schermo per iniziare
+          </button>
+        )}
         <button className="btn btn-primary btn-lg welcome-go" onClick={close} autoFocus>
           {first ? "Iniziamo" : "Corriamo"}
         </button>

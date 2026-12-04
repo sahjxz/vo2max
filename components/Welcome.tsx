@@ -111,7 +111,7 @@ export function Welcome() {
         if (v.paused) void v.play().catch(() => {});
         else onVideoPlaying();
       }
-      return;
+      return videoOnTap();
     }
     // Il video di solito è già partito dallo script nell'HTML; altrimenti parte adesso (muto).
     const v = videoEl.current;
@@ -172,8 +172,10 @@ export function Welcome() {
         },
       );
     });
+    const offVideo = videoOnTap();
     return () => {
       off();
+      offVideo();
       a.removeEventListener("playing", onPlaying);
       a.removeEventListener("waiting", onWaiting);
       a.pause();
@@ -194,6 +196,21 @@ export function Welcome() {
     fallback.current = setTimeout(() => clock.current === null && startClock(0), video ? 2500 : 0);
     return () => clearTimeout(fallback.current);
   }, [first, phase, video]);
+
+  /**
+   * Se il telefono blocca anche il video muto (iPhone in risparmio energetico) lei resterebbe ferma:
+   * allora il video parte al primo tocco, e quel tocco non chiude il benvenuto.
+   */
+  function videoOnTap() {
+    const off = onGesture((e) => {
+      const v = videoEl.current;
+      if (!v || !v.paused || v.ended) return off();
+      if ((e.target as Element | null)?.closest?.(".welcome-go")) return;
+      startedByTap.current = Date.now();
+      v.play().then(off, () => {});
+    });
+    return off;
+  }
 
   /** Il video parte: se il saluto è già in corso (prima volta) si porta al punto giusto. */
   function onVideoPlaying() {
